@@ -5,11 +5,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Chronos évolue !</title>
+<title>Chronos 2027</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;700;900&display=swap" rel="stylesheet">
+
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@200;300;400;700;900&family=Source+Code+Pro:wght@700;800;900&display=swap" rel="stylesheet">
 
 <style>
 * {
@@ -19,67 +20,118 @@
 body {
     margin: 0;
     min-height: 100vh;
-    font-family: 'Source Sans 3', sans-serif;
-    background: #325AFF;
-    color: #FFFFFF;
-
+    background: #FFFFFF;
     display: flex;
     justify-content: center;
     align-items: center;
+    color: #000000;
+    font-family: 'Source Sans 3', sans-serif;
 }
 
-.countdown-container {
+.container {
     width: 100%;
-    padding: 30px 20px;
+    max-width: 700px;
+    padding: 35px 20px;
     text-align: center;
 }
 
-.headline {
-    font-size: clamp(26px, 4vw, 36px);
-    font-weight: 700;
+.title {
+    font-size: 24px;
+    font-weight: 900;
     margin-bottom: 30px;
+    letter-spacing: -0.5px;
 }
 
 .countdown {
     display: flex;
     justify-content: center;
-    align-items: center;
-    gap: clamp(15px, 4vw, 55px);
-    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: clamp(8px, 2vw, 20px);
+    color: #325AFF;
 }
 
 .time-unit {
-    min-width: 75px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
 }
 
 .number {
-    font-size: clamp(42px, 8vw, 76px);
-    font-weight: 900;
-    line-height: 1;
+    font-family: 'Source Code Pro', monospace;
+    font-size: clamp(42px, 9vw, 76px);
+    font-weight: 800;
+    line-height: 1.15;
     font-variant-numeric: tabular-nums;
+    letter-spacing: -2px;
 }
 
 .label {
-    font-size: 15px;
-    font-weight: 900;
-    margin-top: 12px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: #333333;
+    margin-top: 8px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
 
+.progress-container {
+    width: 100%;
+    max-width: 303px;
+    height: 14px;
+    margin: 48px auto 42px;
+    background: #D1D1D1;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    width: 10%;
+    height: 100%;
+    background: #325AFF;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
 .footer {
-    font-size: 20px;
-    font-weight: 400;
-    margin-top: 35px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 16px;
+    font-weight: 300;
+    color: #222222;
+    line-height: 1.3;
+    text-transform: uppercase;
 }
 
 @media (max-width: 480px) {
-    .countdown {
-        gap: 25px 15px;
+    .container {
+        padding: 25px 12px;
     }
 
-    .time-unit {
-        min-width: 65px;
+    .title {
+        font-size: 21px;
+    }
+
+    .countdown {
+        gap: 5px;
+    }
+
+    .number {
+        font-size: clamp(32px, 9vw, 44px);
+        letter-spacing: -1.5px;
+    }
+
+    .label {
+        font-size: 10px;
+    }
+
+    .progress-container {
+        max-width: 75%;
+        margin: 40px auto;
+    }
+
+    .footer {
+        font-size: 13px;
     }
 }
 </style>
@@ -87,11 +139,11 @@ body {
 
 <body>
 
-<div class="countdown-container">
+<div class="container">
 
-    <div class="headline">Chronos évolue !</div>
+    <div class="title">CHRONOS 2027</div>
 
-    <div class="countdown" id="countdown">
+    <div class="countdown">
 
         <div class="time-unit">
             <div class="number" id="days">00</div>
@@ -115,36 +167,58 @@ body {
 
     </div>
 
-    <div class="footer">Rendez-vous le 5 janvier</div>
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="footer">
+        Un nouveau portail salarié se prépare...
+    </div>
 
 </div>
 
 <script>
-const targetDate = new Date("2027-01-05T00:00:00+01:00").getTime();
+const startDate = new Date("2026-12-17T00:00:00+01:00").getTime();
+const targetDate = new Date("2027-01-05T12:00:00+01:00").getTime();
 
 function updateCountdown() {
-    const distance = targetDate - Date.now();
+
+    const now = Date.now();
+    const distance = targetDate - now;
+    const format = value => String(value).padStart(2, '0');
 
     if (distance <= 0) {
-        document.getElementById("countdown").innerHTML =
-            '<div class="number">C’est le jour J !</div>';
-        clearInterval(timer);
+        ["days", "hours", "minutes", "seconds"].forEach(id => {
+            document.getElementById(id).textContent = "00";
+        });
+        document.getElementById("progressBar").style.width = "100%";
         return;
     }
 
-    const days = Math.floor(distance / 86400000);
-    const hours = Math.floor((distance / 3600000) % 24);
-    const minutes = Math.floor((distance / 60000) % 60);
-    const seconds = Math.floor((distance / 1000) % 60);
+    document.getElementById("days").textContent =
+        format(Math.floor(distance / 86400000));
 
-    document.getElementById("days").textContent = String(days).padStart(2, '0');
-    document.getElementById("hours").textContent = String(hours).padStart(2, '0');
-    document.getElementById("minutes").textContent = String(minutes).padStart(2, '0');
-    document.getElementById("seconds").textContent = String(seconds).padStart(2, '0');
+    document.getElementById("hours").textContent =
+        format(Math.floor((distance % 86400000) / 3600000));
+
+    document.getElementById("minutes").textContent =
+        format(Math.floor((distance % 3600000) / 60000));
+
+    document.getElementById("seconds").textContent =
+        format(Math.floor((distance % 60000) / 1000));
+
+    const elapsed = now - startDate;
+    const total = targetDate - startDate;
+
+    let progress = 10 + (elapsed / total) * 90;
+    progress = Math.min(100, Math.max(10, progress));
+
+    document.getElementById("progressBar").style.width =
+        progress + "%";
 }
 
 updateCountdown();
-const timer = setInterval(updateCountdown, 1000);
+setInterval(updateCountdown, 1000);
 </script>
 
 </body>
