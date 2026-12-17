@@ -100,6 +100,7 @@ body {
 /* BARRE DE PROGRESSION */
 
 .progress-container {
+    position: relative;
     width: 100%;
     max-width: 303px;
     height: 14px;
@@ -109,12 +110,60 @@ body {
     overflow: hidden;
 }
 
+/* Battement lumineux diffus : balayage de gauche à droite toutes les 3 secondes */
+.progress-container::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0%;
+    background: linear-gradient(
+        90deg,
+        rgba(50, 90, 255, 0.5) 0%,
+        rgba(50, 90, 255, 0.22) 70%,
+        rgba(50, 90, 255, 0) 100%
+    );
+    filter: blur(3px);
+    opacity: 0;
+    animation: progressPulse 3s ease-in-out infinite;
+    pointer-events: none;
+}
+
 .progress-bar {
+    position: relative;
+    z-index: 1;
     width: 10%;
     height: 100%;
     background: #325AFF;
     border-radius: 20px;
     transition: width 0.5s ease;
+}
+
+@keyframes progressPulse {
+    0% {
+        width: 0%;
+        opacity: 0;
+    }
+    8% {
+        opacity: 0.5;
+    }
+    65% {
+        width: 100%;
+        opacity: 0.5;
+    }
+    100% {
+        width: 100%;
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .progress-container::before {
+        animation: none;
+        display: none;
+    }
 }
 
 /* TEXTE INFÉRIEUR */
